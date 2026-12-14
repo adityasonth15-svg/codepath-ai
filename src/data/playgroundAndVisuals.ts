@@ -114,10 +114,12 @@ for item, qty in sorted(inventory.items(), key=lambda pair: pair[1], reverse=Tru
     def __str__(self):
         return f"{self.name} ({self.usn}) -> Avg: {self.average():.1f}% [{self.grade()}]"
 
-s1 = Student("Aditya Sonth", "3GN22CS001", {"Python": 94, "DSA": 88, "DBMS": 86})
-s2 = Student("Amit", "3GN22CS002", {"Python": 90, "DSA": 92, "DBMS": 84})
+s1 = Student("Aditya Sonth", "3GN24CS007", {"Python": 94, "DSA": 88, "DBMS": 86})
+s2 = Student("Amit", "3GN24CS016", {"Python": 90, "DSA": 92, "DBMS": 84})
+s3 = Student("Aditya Patil", "3GN24CS008", {"Python": 91, "DSA": 89, "DBMS": 87})
 print(s1)
 print(s2)
+print(s3)
 `,
   },
 ];

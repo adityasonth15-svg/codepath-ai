@@ -32,6 +32,7 @@ import { ROADMAP_TOPICS } from './data/roadmapTopics';
 import { CHEATSHEET_ENTRIES } from './data/playgroundAndVisuals';
 import { INTERVIEW_QUESTIONS } from './data/challengesAndPrep';
 import { CODING_TEST_TRACKS } from './data/testSeries';
+import { PROJECT_INFO } from './data/projectInfo';
 import { AuthModal } from './components/AuthModal';
 import { InteractiveGridBackground } from './components/InteractiveGridBackground';
 import { DashboardView } from './components/DashboardView';
@@ -730,13 +731,19 @@ function CodePathShell() {
           </main>
 
           {/* Project Attribution Footer */}
-          <footer className="border-t border-[var(--border-subtle)] px-4 lg:px-8 py-5 text-xs text-[var(--text-dim)]">
-            <div className="max-w-[1320px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <p>
-                College CSE Mini Project — Department of Computer Science &amp; Engineering, Guru Nanak Dev Engineering College, Bidar (VTU Belagavi)
-              </p>
-              <p className="text-[var(--text-muted)]">
-                Team: Aditya Sonth, Amit, Aditya Patil · Guide: Prof. Aishwarya
+          <footer className="border-t border-[var(--border-subtle)] px-4 lg:px-8 py-5 text-xs text-[var(--text-muted)]">
+            <div className="max-w-[1320px] mx-auto flex flex-col gap-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p className="text-[var(--text-primary)] font-semibold">
+                  {PROJECT_INFO.departmentName} — {PROJECT_INFO.collegeName} ({PROJECT_INFO.university})
+                </p>
+                <p className="text-[var(--accent)] font-semibold">
+                  {PROJECT_INFO.teamName} · Guide: {PROJECT_INFO.guideName}
+                </p>
+              </div>
+              <p className="text-[var(--text-dim)] font-mono text-[11px]">
+                Members &amp; USNs:{' '}
+                {PROJECT_INFO.members.map((m) => `${m.name} (${m.usn})`).join(' · ')}
               </p>
             </div>
           </footer>

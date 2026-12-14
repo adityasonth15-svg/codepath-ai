@@ -142,7 +142,12 @@ CodePath AI is an interactive educational platform engineered to help students a
 ## Project Credits
 
 **College CSE Mini Project**  
-Department of Computer Science & Engineering, Guru Nanak Dev Engineering College, Bidar (VTU Belagavi)
+**Department:** Department of Computer Science & Engineering  
+**College:** Guru Nanak Dev Engineering College, Bidar (VTU Belagavi)
 
-- **Team**: Aditya Sonth, Amit, Aditya Patil
-- **Guide**: Prof. Aishwarya
+- **Team Name**: Team CodePath AI
+- **Team Members & USNs**:
+  - Aditya Sonth (`3GN24CS007`)
+  - Amit (`3GN24CS016`)
+  - Aditya Patil (`3GN24CS008`)
+- **Project Guide**: Prof. Aishwarya

@@ -2,15 +2,19 @@ import React, { useMemo } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
+  Building2,
   Code2,
+  GraduationCap,
   Lock,
   Play,
   Terminal,
   UserCheck,
+  Users,
 } from 'lucide-react';
 import { useAuth, GUEST_MAX_TOPIC_ID } from '../context/AuthContext';
 import { ROADMAP_TOPICS } from '../data/roadmapTopics';
 import { CODING_TEST_TRACKS } from '../data/testSeries';
+import { PROJECT_INFO } from '../data/projectInfo';
 import type { NavSection } from '../types';
 
 type CardSurfaceTone = 'dark' | 'light' | 'accent';
@@ -174,8 +178,37 @@ export function DashboardView({
 
   return (
     <div className="space-y-8 pb-6">
+      {/* 0. INSTITUTIONAL BANNER — College Name & Department Name on First Webpage */}
+      <section className="cp-card-light rounded-xl px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
+            <Building2 className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm sm:text-base font-extrabold text-[var(--surface-light-ink)] tracking-tight leading-snug">
+              {PROJECT_INFO.collegeName}{' '}
+              <span className="text-xs font-semibold text-[var(--surface-light-muted)]">
+                ({PROJECT_INFO.university})
+              </span>
+            </p>
+            <p className="text-xs font-bold text-[var(--surface-light-secondary)] uppercase tracking-[0.06em]">
+              {PROJECT_INFO.departmentName}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+          <span className="px-2.5 py-1 rounded-md bg-[var(--bg-canvas)] text-[var(--text-primary)] font-bold">
+            {PROJECT_INFO.teamName}
+          </span>
+          <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] font-bold">
+            Guide: {PROJECT_INFO.guideName}
+          </span>
+        </div>
+      </section>
+
       {/* 1. ARCHITECTURAL 50 / 25 / 25 HERO — 50% Black Canvas, 25% Pure White, 25% Bold Yellow */}
-      <section className="pt-2 lg:pt-4">
+      <section className="pt-1 lg:pt-2">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {/* Left Hero Copy & Contrasting Yellow + White CTAs (7 cols) */}
           <div className="lg:col-span-7 flex flex-col justify-between gap-6">
@@ -717,6 +750,64 @@ export function DashboardView({
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* 5. PROJECT TEAM, USN, GUIDE & INSTITUTION DETAILS */}
+      <section className="cp-card rounded-xl p-6 space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold uppercase tracking-[0.08em]">
+                <Users className="w-3.5 h-3.5" />
+                <span>{PROJECT_INFO.teamName}</span>
+              </span>
+              <span className="text-xs font-mono text-[var(--text-muted)]">
+                {PROJECT_INFO.projectType}
+              </span>
+            </div>
+            <h2 className="text-lg font-bold text-[var(--text-primary)] tracking-tight">
+              {PROJECT_INFO.departmentName}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)]">
+              {PROJECT_INFO.collegeName} ({PROJECT_INFO.university})
+            </p>
+          </div>
+
+          <div className="cp-card-light px-4 py-3 rounded-lg flex items-center gap-3 shrink-0">
+            <div className="w-8 h-8 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
+              <GraduationCap className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-[10px] font-mono font-bold uppercase tracking-[0.1em] text-[var(--surface-light-muted)]">
+                Project Guide
+              </p>
+              <p className="text-sm font-extrabold text-[var(--surface-light-ink)]">
+                {PROJECT_INFO.guideName}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {PROJECT_INFO.members.map((member, index) => (
+            <div
+              key={member.usn}
+              className="rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-4 py-3.5 flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <p className="text-[10px] font-mono uppercase tracking-[0.1em] text-[var(--text-dim)]">
+                  Member 0{index + 1}
+                </p>
+                <p className="text-sm font-bold text-[var(--text-primary)] truncate">
+                  {member.name}
+                </p>
+              </div>
+              <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] font-mono text-xs font-bold tabular-nums shrink-0">
+                {member.usn}
+              </span>
+            </div>
+          ))}
         </div>
       </section>
     </div>
