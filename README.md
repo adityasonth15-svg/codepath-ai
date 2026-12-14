@@ -4,7 +4,10 @@
 
 CodePath AI is an interactive educational platform engineered to help students and developers understand Python through visual execution, hands-on code challenges, timed assessments, structured roadmaps, and AI-assisted mentoring.
 
-**Live Website:** [https://codepath-ai-interactive-python-learning-platform.ai.studio](https://codepath-ai-interactive-python-learning-platform.ai.studio)
+## Live Website
+
+Access the published platform directly:  
+**[https://codepath-ai-interactive-python-learning-platform.ai.studio](https://codepath-ai-interactive-python-learning-platform.ai.studio)**
 
 ---
 
@@ -151,3 +154,4 @@ CodePath AI is an interactive educational platform engineered to help students a
   - Amit (`3GN24CS016`)
   - Aditya Patil (`3GN24CS008`)
 - **Project Guide**: Prof. Aishwarya
+- **Published URL**: [https://codepath-ai-interactive-python-learning-platform.ai.studio](https://codepath-ai-interactive-python-learning-platform.ai.studio)
