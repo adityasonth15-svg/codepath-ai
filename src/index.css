@@ -1,0 +1,386 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ── 50 / 25 / 25 Architectural Color System ──────────────────────────────── */
+/* Default: 50% Black (#0A0A0B/#141416) | 25% Pure White (#FFFFFF) | 25% Bold Yellow (#FACC15) */
+:root,
+:root[data-theme="midnight"] {
+  /* 50% Deep Black Canvas & Dark Surfaces */
+  --bg-canvas: #0A0A0B;
+  --bg-sidebar: #0A0A0B;
+  --bg-surface: #141416;
+  --bg-surface-hover: #1C1C20;
+  --bg-code: #080809;
+  --bg-gutter: #101012;
+  --bg-overlay: rgba(10, 10, 11, 0.86);
+  --bg-topbar: rgba(10, 10, 11, 0.88);
+
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.22);
+
+  /* Text on Black surfaces */
+  --text-primary: #FFFFFF;
+  --text-secondary: #E4E4E7;
+  --text-muted: #A1A1AA;
+  --text-dim: #71717A;
+
+  --btn-ghost-bg: rgba(255, 255, 255, 0.07);
+  --btn-ghost-hover: rgba(255, 255, 255, 0.13);
+
+  /* 25% Crisp Pure White Architectural Surface Block */
+  --surface-light: #FFFFFF;
+  --surface-light-hover: #F4F4F0;
+  --surface-light-subtle: #F4F4F5;
+  --surface-light-ink: #0A0A0B;
+  --surface-light-secondary: #27272A;
+  --surface-light-muted: #52525B;
+  --surface-light-border: rgba(10, 10, 11, 0.14);
+  --surface-light-border-strong: rgba(10, 10, 11, 0.28);
+
+  /* 25% Bold Signal Yellow Architectural Surface & Accent */
+  --accent: #FACC15;
+  --accent-hover: #FDE047;
+  --accent-ink: #0A0A0B;
+  --accent-muted: #27272A;
+  --accent-soft: rgba(250, 204, 21, 0.16);
+  --accent-border: rgba(250, 204, 21, 0.45);
+  --accent-surface-border: rgba(10, 10, 11, 0.16);
+
+  --grid-line: rgba(255, 255, 255, 0.045);
+  --grid-glow-fill: rgba(250, 204, 21, 0.06);
+  --grid-glow-stroke: rgba(250, 204, 21, 0.30);
+  --scrollbar-thumb: #27272A;
+  --scrollbar-thumb-hover: #3F3F46;
+}
+
+/* Theme 2: 50% Deep Navy (#101D38) | 25% Warm Ivory (#FAF6EE) | 25% Coral (#FF6B5B) */
+:root[data-theme="navy"] {
+  --bg-canvas: #101D38;
+  --bg-sidebar: #0D172D;
+  --bg-surface: #18294A;
+  --bg-surface-hover: #1F345C;
+  --bg-code: #0B1325;
+  --bg-gutter: #12203B;
+  --bg-overlay: rgba(13, 23, 45, 0.86);
+  --bg-topbar: rgba(16, 29, 56, 0.88);
+
+  --border-subtle: rgba(250, 246, 238, 0.12);
+  --border-strong: rgba(250, 246, 238, 0.24);
+
+  --text-primary: #FAF6EE;
+  --text-secondary: #E4DCCE;
+  --text-muted: #B6AC9D;
+  --text-dim: #8A8174;
+
+  --btn-ghost-bg: rgba(250, 246, 238, 0.07);
+  --btn-ghost-hover: rgba(250, 246, 238, 0.13);
+
+  --surface-light: #FAF6EE;
+  --surface-light-hover: #F2ECE0;
+  --surface-light-subtle: #EDE5D7;
+  --surface-light-ink: #101D38;
+  --surface-light-secondary: #22355A;
+  --surface-light-muted: #4C5D7A;
+  --surface-light-border: rgba(16, 29, 56, 0.14);
+  --surface-light-border-strong: rgba(16, 29, 56, 0.28);
+
+  --accent: #FF6B5B;
+  --accent-hover: #FF8173;
+  --accent-ink: #101D38;
+  --accent-muted: #241926;
+  --accent-soft: rgba(255, 107, 91, 0.16);
+  --accent-border: rgba(255, 107, 91, 0.45);
+  --accent-surface-border: rgba(16, 29, 56, 0.16);
+
+  --grid-line: rgba(250, 246, 238, 0.05);
+  --grid-glow-fill: rgba(255, 107, 91, 0.06);
+  --grid-glow-stroke: rgba(255, 107, 91, 0.28);
+  --scrollbar-thumb: #2A3F6A;
+  --scrollbar-thumb-hover: #385183;
+}
+
+/* Theme 3: 50% Deep Forest (#14291E) | 25% Warm Cream (#F7F3E8) | 25% Gold (#F59E0B) */
+:root[data-theme="forest"] {
+  --bg-canvas: #14291E;
+  --bg-sidebar: #102118;
+  --bg-surface: #1B3728;
+  --bg-surface-hover: #224432;
+  --bg-code: #0D1B14;
+  --bg-gutter: #142B1F;
+  --bg-overlay: rgba(16, 33, 24, 0.86);
+  --bg-topbar: rgba(20, 41, 30, 0.88);
+
+  --border-subtle: rgba(247, 243, 232, 0.12);
+  --border-strong: rgba(247, 243, 232, 0.24);
+
+  --text-primary: #F7F3E8;
+  --text-secondary: #DED6C4;
+  --text-muted: #A9B8AB;
+  --text-dim: #7F9383;
+
+  --btn-ghost-bg: rgba(247, 243, 232, 0.07);
+  --btn-ghost-hover: rgba(247, 243, 232, 0.13);
+
+  --surface-light: #F7F3E8;
+  --surface-light-hover: #EFE8D7;
+  --surface-light-subtle: #EAE2CE;
+  --surface-light-ink: #14291E;
+  --surface-light-secondary: #224130;
+  --surface-light-muted: #4A6354;
+  --surface-light-border: rgba(20, 41, 30, 0.14);
+  --surface-light-border-strong: rgba(20, 41, 30, 0.28);
+
+  --accent: #F59E0B;
+  --accent-hover: #FBBF24;
+  --accent-ink: #14291E;
+  --accent-muted: #242117;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --accent-border: rgba(245, 158, 11, 0.45);
+  --accent-surface-border: rgba(20, 41, 30, 0.16);
+
+  --grid-line: rgba(247, 243, 232, 0.05);
+  --grid-glow-fill: rgba(245, 158, 11, 0.06);
+  --grid-glow-stroke: rgba(245, 158, 11, 0.28);
+  --scrollbar-thumb: #2D533E;
+  --scrollbar-thumb-hover: #3D6B51;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  code, pre, kbd, samp {
+    font-family: var(--font-mono);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 50 / 25 / 25 Structural Surfaces & Controls ──────────────────────────── */
+
+/* 50% Black Surface Cards */
+.cp-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.cp-card-interactive {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.cp-card-interactive:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+/* 25% Pure White Surface Cards (Crisp Dark Ink) */
+.cp-card-light {
+  background-color: var(--surface-light);
+  border: 1px solid var(--surface-light-border);
+  color: var(--surface-light-ink);
+}
+
+.cp-card-light-interactive {
+  background-color: var(--surface-light);
+  border: 1px solid var(--surface-light-border);
+  color: var(--surface-light-ink);
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.cp-card-light-interactive:hover {
+  background-color: var(--surface-light-hover);
+  border-color: var(--surface-light-border-strong);
+  transform: translateY(-1px);
+}
+
+/* 25% Bold Yellow Surface Cards (Crisp Black Ink — 14.5:1 WCAG AAA Contrast) */
+.cp-card-accent {
+  background-color: var(--accent);
+  border: 1px solid var(--accent-surface-border);
+  color: var(--accent-ink);
+}
+
+.cp-card-accent-interactive {
+  background-color: var(--accent);
+  border: 1px solid var(--accent-surface-border);
+  color: var(--accent-ink);
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.cp-card-accent-interactive:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+/* Primary Yellow Action Button */
+.cp-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  transition: background-color 150ms ease, transform 150ms ease, opacity 150ms ease;
+}
+
+.cp-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.cp-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Pure White High-Contrast Action Button (for dark canvases) */
+.cp-btn-light {
+  background-color: var(--surface-light);
+  color: var(--surface-light-ink);
+  border: 1px solid var(--surface-light-border);
+  font-weight: 600;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.cp-btn-light:hover:not(:disabled) {
+  background-color: var(--surface-light-hover);
+}
+
+.cp-btn-light:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Deep Black Action Button (for White or Yellow cards) */
+.cp-btn-dark {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  border: 1px solid rgba(10, 10, 11, 0.22);
+  font-weight: 600;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.cp-btn-dark:hover:not(:disabled) {
+  background-color: var(--bg-surface-hover);
+}
+
+.cp-btn-dark:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Secondary / Ghost Button on Dark Surfaces */
+.cp-btn-ghost {
+  background-color: var(--btn-ghost-bg);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.cp-btn-ghost:hover:not(:disabled) {
+  background-color: var(--btn-ghost-hover);
+  border-color: var(--border-strong);
+}
+
+.cp-btn-outline {
+  background-color: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.cp-btn-outline:hover:not(:disabled) {
+  background-color: var(--btn-ghost-bg);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.cp-input {
+  background-color: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  transition: border-color 150ms ease;
+}
+
+.cp-input::placeholder {
+  color: var(--text-dim);
+}
+
+.cp-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Subtle execution beam for active Python WASM runs */
+@keyframes runningBeam {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.cp-running-beam {
+  animation: runningBeam 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-running-beam {
+    animation: none;
+  }
+}
+
+/* Clean monochrome IDE scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}

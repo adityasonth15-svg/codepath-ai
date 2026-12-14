@@ -1,0 +1,6 @@
+{
+  "name": "CodePath AI — Interactive Python Learning Platform",
+  "description": "Interactive Python 3 learning platform featuring in-browser Pyodide execution, dynamic sys.settrace code visualization, a 22-topic interactive studio roadmap, coding games, practice arena, interview prep, and a Gemini-powered AI Python Tutor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
