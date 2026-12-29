@@ -148,6 +148,7 @@ Access the published platform directly:
 **Department:** Department of Computer Science & Engineering  
 **College:** Guru Nanak Dev Engineering College, Bidar (VTU Belagavi)
 
+- **Group Number**: `G-8`
 - **Team Name**: Team CodePath AI
 - **Team Members & USNs**:
   - Aditya Sonth (`3GN24CS007`)

@@ -5,9 +5,11 @@ export interface TeamMember {
 
 export const PROJECT_INFO = {
   collegeName: 'Guru Nanak Dev Engineering College, Bidar',
+  collegeLogo: '/assets/gndec-logo.png',
   university: 'VTU Belagavi',
   departmentName: 'Department of Computer Science & Engineering',
   projectType: 'CSE Mini Project',
+  groupNumber: 'G-8',
   teamName: 'Team CodePath AI',
   guideName: 'Prof. Aishwarya',
   members: [

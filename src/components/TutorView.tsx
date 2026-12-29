@@ -15,6 +15,7 @@ import { GUEST_AI_MESSAGE_LIMIT, useAuth } from '../context/AuthContext';
 import type { ChatMessage, DebugAnalysis } from '../types';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { PythonCodeBlock, PythonCodeEditor } from './CodeDisplay';
+import { parseJsonResponse } from '../lib/safeFetchJson';
 
 const QUICK_PROMPTS = [
   'Explain list vs tuple',
@@ -137,9 +138,12 @@ export function TutorView({
           topicContext: attachedTopic ?? undefined,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'AI Tutor service returned an error.');
+      const parsed = await parseJsonResponse<{ reply?: string; error?: string }>(
+        res,
+        'AI Tutor service returned an error.'
+      );
+      if (!parsed.ok || !parsed.data?.reply) {
+        throw new Error(parsed.error || 'AI Tutor service returned an empty response.');
       }
 
       setAttachedCode(null);
@@ -151,7 +155,7 @@ export function TutorView({
         {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          content: data.reply,
+          content: parsed.data!.reply!,
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -198,11 +202,14 @@ export function TutorView({
           errorText: debugErrorText,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Could not analyze error.');
+      const parsed = await parseJsonResponse<{ analysis?: DebugAnalysis; error?: string }>(
+        res,
+        'Could not analyze error.'
+      );
+      if (!parsed.ok || !parsed.data?.analysis) {
+        throw new Error(parsed.error || 'Could not analyze error.');
       }
-      setDebugResult(data.analysis);
+      setDebugResult(parsed.data.analysis);
     } catch (err) {
       setDebugApiError(err instanceof Error ? err.message : 'Failed to reach AI debugger.');
     } finally {

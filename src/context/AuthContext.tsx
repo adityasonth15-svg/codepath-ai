@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type {
   AccountSnapshot,
   AvatarBadge,
@@ -6,6 +6,29 @@ import type {
   LearningGoal,
 } from '../types';
 import { getLevelInfo } from '../types';
+import { parseJsonResponse } from '../lib/safeFetchJson';
+
+const AUTH_TOKEN_STORAGE_KEY = 'codepath_auth_token_v1';
+
+function readStoredToken(): string | null {
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredToken(token: string | null) {
+  try {
+    if (token) {
+      window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    } else {
+      window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage quota or privacy-mode errors
+  }
+}
 
 export const GUEST_PLAYGROUND_RUN_LIMIT = 5;
 export const GUEST_AI_MESSAGE_LIMIT = 3;
@@ -86,7 +109,7 @@ const INITIAL_GUEST: GuestSessionState = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [authToken, setAuthToken] = useState<string | null>(null);
+  const [authToken, setAuthToken] = useState<string | null>(() => readStoredToken());
   const [account, setAccount] = useState<AccountSnapshot | null>(null);
   const [guest, setGuest] = useState<GuestSessionState>(INITIAL_GUEST);
   const [authModal, setAuthModal] = useState<AuthModalState>({
@@ -95,6 +118,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
 
   const isLoggedIn = Boolean(authToken && account);
+
+  // Restore persisted session on page load
+  useEffect(() => {
+    const stored = readStoredToken();
+    if (!stored) return;
+    let cancelled = false;
+
+    fetch('/api/auth/me', {
+      headers: { Authorization: `Bearer ${stored}` },
+    })
+      .then((res) =>
+        parseJsonResponse<{ account?: AccountSnapshot; error?: string }>(
+          res,
+          'Session expired.'
+        )
+      )
+      .then((parsed) => {
+        if (cancelled) return;
+        if (parsed.ok && parsed.data?.account) {
+          setAuthToken(stored);
+          setAccount(parsed.data.account);
+        } else {
+          writeStoredToken(null);
+          setAuthToken(null);
+          setAccount(null);
+        }
+      })
+      .catch(() => {
+        // Keep stored token on transient network outage
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const openAuthModal = useCallback((mode: 'login' | 'signup', reason?: string) => {
     setAuthModal({ open: true, mode, reason });
@@ -144,12 +202,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               : undefined,
           }),
         });
-        const data = await res.json();
-        if (!res.ok) {
-          return { ok: false, error: data.error || 'Unable to sign up.' };
+        const parsed = await parseJsonResponse<{
+          token?: string;
+          account?: AccountSnapshot;
+          error?: string;
+        }>(res, 'Unable to sign up.');
+        if (!parsed.ok || !parsed.data?.token || !parsed.data?.account) {
+          return { ok: false, error: parsed.error || 'Unable to sign up.' };
         }
-        setAuthToken(data.token);
-        setAccount(data.account);
+        writeStoredToken(parsed.data.token);
+        setAuthToken(parsed.data.token);
+        setAccount(parsed.data.account);
         setGuest(INITIAL_GUEST);
         setAuthModal({ open: false, mode: 'login' });
         return { ok: true };
@@ -167,12 +230,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        return { ok: false, error: data.error || 'Invalid credentials.' };
+      const parsed = await parseJsonResponse<{
+        token?: string;
+        account?: AccountSnapshot;
+        error?: string;
+      }>(res, 'Invalid credentials.');
+      if (!parsed.ok || !parsed.data?.token || !parsed.data?.account) {
+        return { ok: false, error: parsed.error || 'Invalid credentials.' };
       }
-      setAuthToken(data.token);
-      setAccount(data.account);
+      writeStoredToken(parsed.data.token);
+      setAuthToken(parsed.data.token);
+      setAccount(parsed.data.account);
       setAuthModal({ open: false, mode: 'login' });
       return { ok: true };
     } catch {
@@ -183,12 +251,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const demoLogin = useCallback(async () => {
     try {
       const res = await fetch('/api/auth/demo', { method: 'POST' });
-      const data = await res.json();
-      if (!res.ok) {
-        return { ok: false, error: data.error || 'Demo login failed.' };
+      const parsed = await parseJsonResponse<{
+        token?: string;
+        account?: AccountSnapshot;
+        error?: string;
+      }>(res, 'Demo login failed.');
+      if (!parsed.ok || !parsed.data?.token || !parsed.data?.account) {
+        return { ok: false, error: parsed.error || 'Demo login failed.' };
       }
-      setAuthToken(data.token);
-      setAccount(data.account);
+      writeStoredToken(parsed.data.token);
+      setAuthToken(parsed.data.token);
+      setAccount(parsed.data.account);
       setAuthModal({ open: false, mode: 'login' });
       return { ok: true };
     } catch {
@@ -207,6 +280,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Ignore network errors on logout
       }
     }
+    writeStoredToken(null);
     setAuthToken(null);
     setAccount(null);
   }, [authToken]);
@@ -378,11 +452,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         method: 'POST',
         body: JSON.stringify({ title, code }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        return { ok: false, error: data.error || 'Could not save snippet.' };
+      const parsed = await parseJsonResponse<{ account?: AccountSnapshot; error?: string }>(
+        res,
+        'Could not save snippet.'
+      );
+      if (!parsed.ok || !parsed.data?.account) {
+        return { ok: false, error: parsed.error || 'Could not save snippet.' };
       }
-      setAccount(data.account);
+      setAccount(parsed.data.account);
       return { ok: true };
     },
     [isLoggedIn, authedFetch, openAuthModal]
@@ -413,11 +490,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         method: 'PATCH',
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        return { ok: false, error: data.error || 'Could not update profile.' };
+      const parsed = await parseJsonResponse<{ account?: AccountSnapshot; error?: string }>(
+        res,
+        'Could not update profile.'
+      );
+      if (!parsed.ok || !parsed.data?.account) {
+        return { ok: false, error: parsed.error || 'Could not update profile.' };
       }
-      setAccount(data.account);
+      setAccount(parsed.data.account);
       return { ok: true };
     },
     [isLoggedIn, authedFetch]
@@ -437,11 +517,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         method: 'POST',
         body: JSON.stringify(data),
       });
-      const body = await res.json();
-      if (!res.ok) {
-        return { ok: false, error: body.error || 'Failed to import backup.' };
+      const parsed = await parseJsonResponse<{ account?: AccountSnapshot; error?: string }>(
+        res,
+        'Failed to import backup.'
+      );
+      if (!parsed.ok || !parsed.data?.account) {
+        return { ok: false, error: parsed.error || 'Failed to import backup.' };
       }
-      setAccount(body.account);
+      setAccount(parsed.data.account);
       return { ok: true };
     },
     [isLoggedIn, authedFetch]

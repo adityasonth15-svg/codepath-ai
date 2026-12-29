@@ -334,7 +334,20 @@ export function AuthModal() {
             <div className="flex-1 border-t border-[var(--border-subtle)]" />
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
+            <div className="rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-3 py-2 text-[11px] text-[var(--text-muted)] space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <span className="font-semibold text-[var(--text-secondary)]">Demo Account</span>
+                <span className="font-mono text-[var(--text-primary)]">
+                  demo@codepath.ai / CodePath123
+                </span>
+              </div>
+              {mode === 'login' && (
+                <p className="text-[var(--text-dim)] leading-snug">
+                  New here or after a server reset? Switch to <span className="text-[var(--text-secondary)] font-medium">Sign Up Free</span> or use 1-Click Demo Login.
+                </p>
+              )}
+            </div>
             <button
               type="button"
               disabled={submitting}

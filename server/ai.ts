@@ -15,6 +15,65 @@ function createGeminiClient(): GoogleGenAI | null {
   });
 }
 
+const MODEL_FALLBACKS = ['gemini-3.5-flash-lite', 'gemini-helium'] as const;
+const PER_MODEL_TIMEOUT_MS = 20_000;
+
+function stripJsonFences(raw: string): string {
+  const trimmed = raw.trim();
+  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  return fenced ? fenced[1].trim() : trimmed;
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s.`));
+    }, ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
+async function generateContentWithFallback(
+  ai: GoogleGenAI,
+  params: Omit<Parameters<GoogleGenAI['models']['generateContent']>[0], 'model'>
+) {
+  let lastError: unknown = null;
+
+  for (const model of MODEL_FALLBACKS) {
+    try {
+      const response = await withTimeout(
+        ai.models.generateContent({
+          ...params,
+          model,
+        }),
+        PER_MODEL_TIMEOUT_MS,
+        `Model ${model}`
+      );
+      if (response.text?.trim()) {
+        return response;
+      }
+      lastError = new Error(`Model ${model} returned an empty response.`);
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`AI call with ${model} failed, trying fallback:`, msg);
+    }
+  }
+
+  const finalMsg =
+    lastError instanceof Error ? lastError.message : 'Unable to reach Gemini AI service.';
+  throw new Error(finalMsg);
+}
+
 export interface TutorRequestPayload {
   message: string;
   history?: { role: 'user' | 'assistant'; content: string }[];
@@ -58,8 +117,7 @@ export async function askPythonTutor(payload: TutorRequestPayload): Promise<stri
   }
   parts.push(`Student question:\n${payload.message.slice(0, 2000)}`);
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
+  const response = await generateContentWithFallback(ai, {
     contents: parts.join('\n\n'),
     config: {
       systemInstruction,
@@ -103,8 +161,7 @@ export async function debugPythonError(
     'Return a clear root-cause explanation, a helpful beginner hint before revealing the fix, a concise line-by-line breakdown of what went wrong, and clean corrected runnable Python 3 code.',
   ].join('\n\n');
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
+  const response = await generateContentWithFallback(ai, {
     contents: prompt,
     config: {
       systemInstruction:
@@ -144,7 +201,7 @@ export async function debugPythonError(
   if (!raw) {
     throw new Error('The AI debugger returned an empty response. Please try again.');
   }
-  return JSON.parse(raw) as DebugResponsePayload;
+  return JSON.parse(stripJsonFences(raw)) as DebugResponsePayload;
 }
 
 export interface CodeReviewRequestPayload {
@@ -187,8 +244,7 @@ export async function reviewSubmittedCode(
     .filter(Boolean)
     .join('\n\n');
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
+  const response = await generateContentWithFallback(ai, {
     contents: prompt,
     config: {
       systemInstruction:
@@ -245,5 +301,5 @@ export async function reviewSubmittedCode(
   if (!raw) {
     throw new Error('The AI code reviewer returned an empty response. Please try again.');
   }
-  return JSON.parse(raw) as CodeReviewResponsePayload;
+  return JSON.parse(stripJsonFences(raw)) as CodeReviewResponsePayload;
 }

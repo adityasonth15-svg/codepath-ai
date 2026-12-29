@@ -201,7 +201,10 @@ async function startServer() {
         .get(email) as { user_id: string; password_hash: string } | undefined;
 
       if (!row || !verifyPassword(password, row.password_hash)) {
-        res.status(401).json({ error: 'Invalid email address or password.' });
+        res.status(401).json({
+          error:
+            'Invalid email or password. If your account was created before a server restart or you have not signed up yet, please click "Sign Up Free" or use Demo Login (demo@codepath.ai / CodePath123).',
+        });
         return;
       }
 
@@ -733,6 +736,11 @@ async function startServer() {
       console.error('AI Code Review error:', msg);
       res.status(502).json({ error: msg });
     }
+  });
+
+  // Return JSON 404 for unknown API routes so they never fall through to SPA HTML
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
   });
 
   // ── Vite Dev Middleware / Production Static Assets ─────────────────────────

@@ -39,6 +39,7 @@ import {
 } from '../lib/pyodideRunner';
 import type { CodeReviewAnalysis, TestCaseEvalResult } from '../types';
 import { PythonCodeBlock, PythonCodeEditor } from './CodeDisplay';
+import { parseJsonResponse } from '../lib/safeFetchJson';
 
 function formatMMSS(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -292,11 +293,14 @@ export function TestSeriesView() {
           failedSummary,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Unable to fetch AI code review.');
+      const parsed = await parseJsonResponse<{ review?: CodeReviewAnalysis; error?: string }>(
+        res,
+        'Unable to fetch AI code review.'
+      );
+      if (!parsed.ok || !parsed.data?.review) {
+        throw new Error(parsed.error || 'Unable to fetch AI code review.');
       }
-      setAiReviews((prev) => ({ ...prev, [pid]: data.review }));
+      setAiReviews((prev) => ({ ...prev, [pid]: parsed.data!.review! }));
     } catch (err) {
       setAiReviewError((prev) => ({
         ...prev,

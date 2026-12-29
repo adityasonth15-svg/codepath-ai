@@ -2,14 +2,11 @@ import React, { useMemo } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
-  Building2,
   Code2,
-  GraduationCap,
   Lock,
   Play,
   Terminal,
   UserCheck,
-  Users,
 } from 'lucide-react';
 import { useAuth, GUEST_MAX_TOPIC_ID } from '../context/AuthContext';
 import { ROADMAP_TOPICS } from '../data/roadmapTopics';
@@ -86,7 +83,7 @@ export function DashboardView({
       desc: 'Split-screen curriculum with 22 structured lessons, common pitfalls, micro-exercises, and a live Python editor.',
       metric: isLoggedIn ? `${completedTopics.length} / ${totalTopics} completed` : 'Topics 1–5 free preview',
       cta: 'Open Roadmap',
-      tone: 'accent',
+      tone: 'dark',
     },
     {
       id: 'playground',
@@ -95,7 +92,7 @@ export function DashboardView({
       desc: 'Write and execute real Python code with instant output, starter templates, and saved cloud snippets.',
       metric: isLoggedIn ? `${totalRuns} runs · Unlimited` : `${guestRunsRemaining} guest runs left`,
       cta: 'Launch Editor',
-      tone: 'light',
+      tone: 'dark',
     },
     {
       id: 'visualizer',
@@ -115,7 +112,7 @@ export function DashboardView({
         ? `${completedTestsCount} / ${CODING_TEST_TRACKS.length} tracks taken`
         : '1 warm-up test unlocked',
       cta: 'Start Test Series',
-      tone: 'accent',
+      tone: 'dark',
     },
     {
       id: 'games',
@@ -142,7 +139,7 @@ export function DashboardView({
       desc: 'Context-aware Gemini mentoring with structured traceback root-cause analysis and 1-click runnable fixes.',
       metric: isLoggedIn ? 'Unlimited mentoring' : `${guestAiRemaining} free questions left`,
       cta: 'Ask AI Tutor',
-      tone: 'light',
+      tone: 'dark',
     },
     {
       id: 'cheatsheet',
@@ -178,32 +175,74 @@ export function DashboardView({
 
   return (
     <div className="space-y-8 pb-6">
-      {/* 0. INSTITUTIONAL BANNER — College Name & Department Name on First Webpage */}
-      <section className="cp-card-light rounded-xl px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
-            <Building2 className="w-4 h-4" />
+      {/* 0. INSTITUTIONAL FRONT-PAGE STRIP — Logo + College/Dept | Team & USNs | Project Guide */}
+      <section
+        aria-label="Institution and project team details"
+        className="cp-card-light rounded-2xl p-5 sm:p-6 lg:px-8 lg:py-7"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Column 1: GNDEC Emblem + College & Department */}
+          <div className="lg:col-span-4 flex items-center gap-4 min-w-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-[var(--surface-light-border)] p-1.5 shadow-xs shrink-0 flex items-center justify-center overflow-hidden">
+              <img
+                src={PROJECT_INFO.collegeLogo}
+                alt={`${PROJECT_INFO.collegeName} emblem`}
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="font-display text-base sm:text-[1.15rem] font-extrabold text-[var(--surface-light-ink)] tracking-tight leading-snug">
+                {PROJECT_INFO.collegeName}
+              </p>
+              <p className="text-xs sm:text-[13px] text-[var(--surface-light-muted)] leading-relaxed mt-1">
+                {PROJECT_INFO.departmentName}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-sm sm:text-base font-extrabold text-[var(--surface-light-ink)] tracking-tight leading-snug">
-              {PROJECT_INFO.collegeName}{' '}
-              <span className="text-xs font-semibold text-[var(--surface-light-muted)]">
-                ({PROJECT_INFO.university})
-              </span>
-            </p>
-            <p className="text-xs font-bold text-[var(--surface-light-secondary)] uppercase tracking-[0.06em]">
-              {PROJECT_INFO.departmentName}
-            </p>
-          </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0 text-xs">
-          <span className="px-2.5 py-1 rounded-md bg-[var(--bg-canvas)] text-[var(--text-primary)] font-bold">
-            {PROJECT_INFO.teamName}
-          </span>
-          <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] font-bold">
-            Guide: {PROJECT_INFO.guideName}
-          </span>
+          {/* Column 2: Team Name + Hairline-Divided Member & USN Rows */}
+          <div className="lg:col-span-5 min-w-0 lg:border-l lg:border-[var(--surface-light-border)] lg:pl-8">
+            <p className="text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[var(--surface-light-muted)]">
+              Team
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] ring-1 ring-black/25 shrink-0"
+              />
+              <p className="font-display text-base sm:text-lg font-extrabold text-[var(--surface-light-ink)] tracking-tight">
+                {PROJECT_INFO.groupNumber} · {PROJECT_INFO.teamName}
+              </p>
+            </div>
+            <ul className="mt-2.5 divide-y divide-[var(--surface-light-border)] border-t border-[var(--surface-light-border)]">
+              {PROJECT_INFO.members.map((member) => (
+                <li
+                  key={member.usn}
+                  className="py-2 flex items-center justify-between gap-4 text-xs sm:text-[13px]"
+                >
+                  <span className="font-medium text-[var(--surface-light-secondary)] truncate">
+                    {member.name}
+                  </span>
+                  <span className="font-mono text-xs text-[var(--surface-light-muted)] tabular-nums tracking-wide shrink-0">
+                    {member.usn}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Project Guide */}
+          <div className="lg:col-span-3 min-w-0 lg:border-l lg:border-[var(--surface-light-border)] lg:pl-8">
+            <p className="text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[var(--surface-light-muted)]">
+              Project Guide
+            </p>
+            <p className="font-display text-base sm:text-lg font-extrabold text-[var(--surface-light-ink)] tracking-tight mt-1">
+              {PROJECT_INFO.guideName}
+            </p>
+            <p className="text-xs text-[var(--surface-light-muted)] mt-1.5">
+              {PROJECT_INFO.projectType} · {PROJECT_INFO.university}
+            </p>
+          </div>
         </div>
       </section>
 
@@ -382,80 +421,82 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* Metric 2: PURE WHITE CARD (25% White Pillar) */}
-        <div className="cp-card-light rounded-xl p-6 flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-[var(--surface-light-muted)]">
+        {/* Metric 2: BOLD YELLOW CARD (matching Curriculum Progress) */}
+        <div className="cp-card-accent rounded-xl p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent-ink)]/80">
             <span className="inline-flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] border border-black/20"
+                className="w-2.5 h-2.5 rounded-full bg-[var(--accent-ink)]"
               />
               <span>Experience Points</span>
             </span>
-            <span className="font-mono tabular-nums font-bold text-[var(--surface-light-ink)]">
+            <span className="font-mono tabular-nums font-bold text-[var(--accent-ink)]">
               Lv.{activeLevelInfo.level}
             </span>
           </div>
           <div className="space-y-1">
-            <p className="text-3xl font-extrabold font-mono tabular-nums text-[var(--surface-light-ink)] tracking-tight">
+            <p className="text-3xl font-extrabold font-mono tabular-nums text-[var(--accent-ink)] tracking-tight">
               {activeXp}
-              <span className="text-base font-semibold text-[var(--surface-light-muted)] ml-1.5">
+              <span className="text-base font-semibold text-[var(--accent-ink)]/60 ml-1.5">
                 XP
               </span>
             </p>
-            <p className="text-xs font-medium text-[var(--surface-light-muted)]">
+            <p className="text-xs font-medium text-[var(--accent-ink)]/75">
               {activeLevelInfo.title}
             </p>
           </div>
           <div className="space-y-1.5">
-            <div className="h-2 w-full rounded-full bg-black/10 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-black/15 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[var(--surface-light-ink)] transition-all duration-500"
+                className="h-full rounded-full bg-[var(--accent-ink)] transition-all duration-500"
                 style={{ width: `${Math.max(activeLevelInfo.progressPct, 6)}%` }}
               />
             </div>
-            <p className="text-[11px] font-mono tabular-nums text-[var(--surface-light-muted)]">
+            <p className="text-[11px] font-mono tabular-nums font-semibold text-[var(--accent-ink)]/75">
               {Math.max(0, activeLevelInfo.nextLevelXp - activeXp)} XP to Level{' '}
               {activeLevelInfo.level + 1}
             </p>
           </div>
         </div>
 
-        {/* Metric 3: DEEP BLACK CARD (50% Black Pillar) */}
-        <div className="cp-card rounded-xl p-6 flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+        {/* Metric 3: BOLD YELLOW CARD (matching Curriculum Progress) */}
+        <div className="cp-card-accent rounded-xl p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent-ink)]/80">
             <span>Best Accuracy</span>
-            <span className="font-mono tabular-nums text-[var(--accent)] font-semibold">
+            <span className="font-mono tabular-nums text-[var(--accent-ink)] font-bold">
               {activeStreak}d streak
             </span>
           </div>
           <div className="space-y-1">
-            <p className="text-3xl font-extrabold font-mono tabular-nums text-[var(--text-primary)] tracking-tight">
+            <p className="text-3xl font-extrabold font-mono tabular-nums text-[var(--accent-ink)] tracking-tight">
               {accuracyScore}%
             </p>
-            <p className="text-xs text-[var(--text-muted)]">Practice & timed exams</p>
+            <p className="text-xs font-medium text-[var(--accent-ink)]/75">
+              Practice & timed exams
+            </p>
           </div>
-          <div className="h-2 w-full rounded-full bg-[var(--bg-canvas)] overflow-hidden">
+          <div className="h-2 w-full rounded-full bg-black/15 overflow-hidden">
             <div
-              className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
+              className="h-full rounded-full bg-[var(--accent-ink)] transition-all duration-500"
               style={{ width: `${Math.max(accuracyScore, 4)}%` }}
             />
           </div>
         </div>
 
-        {/* Metric 4: PURE WHITE CARD (25% White Pillar) */}
-        <div className="cp-card-light rounded-xl p-6 flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-[var(--surface-light-muted)]">
+        {/* Metric 4: BOLD YELLOW CARD (matching Curriculum Progress) */}
+        <div className="cp-card-accent rounded-xl p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent-ink)]/80">
             <span>Code Executions</span>
-            <span className="font-mono tabular-nums px-1.5 py-0.5 rounded-xs bg-[var(--accent)] text-[var(--accent-ink)] font-bold">
+            <span className="font-mono tabular-nums px-1.5 py-0.5 rounded-xs bg-[var(--accent-ink)] text-[var(--accent)] font-bold">
               Python
             </span>
           </div>
           <div className="space-y-1">
-            <p className="text-3xl font-extrabold font-mono tabular-nums text-[var(--surface-light-ink)] tracking-tight">
+            <p className="text-3xl font-extrabold font-mono tabular-nums text-[var(--accent-ink)] tracking-tight">
               {totalRuns}
             </p>
-            <p className="text-xs font-medium text-[var(--surface-light-muted)]">
+            <p className="text-xs font-medium text-[var(--accent-ink)]/75">
               {isLoggedIn
                 ? `${account!.snippets.length} saved snippets`
                 : `${guestRunsRemaining} guest runs remaining`}
@@ -464,7 +505,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onNavigate('tests')}
-            className="text-left text-xs font-bold text-[var(--surface-light-ink)] hover:underline inline-flex items-center gap-1"
+            className="text-left text-xs font-bold text-[var(--accent-ink)] hover:underline inline-flex items-center gap-1"
           >
             <span>Open Timed Test Series</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -584,27 +625,27 @@ export function DashboardView({
 
       {/* 4. SAVED CODE SNIPPETS (PURE WHITE) & RECENT ACTIVITY (DEEP BLACK + YELLOW) */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Saved Code Snippets — Pure White Surface Block */}
-        <div className="cp-card-light rounded-xl p-6 space-y-4">
+        {/* Saved Code Snippets — Deep Black Surface (matching Recent Challenge Results) */}
+        <div className="cp-card rounded-xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[var(--surface-light-ink)]">
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
                 Saved Code Snippets
               </h2>
-              <p className="text-xs text-[var(--surface-light-muted)]">Your reusable Python scripts</p>
+              <p className="text-xs text-[var(--text-muted)]">Your reusable Python scripts</p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('playground')}
-              className="text-xs font-bold text-[var(--surface-light-ink)] hover:underline whitespace-nowrap"
+              className="text-xs font-semibold text-[var(--accent)] hover:underline whitespace-nowrap"
             >
               Open Playground →
             </button>
           </div>
 
           {!isLoggedIn ? (
-            <div className="py-8 text-center space-y-3 border-t border-[var(--surface-light-border)]">
-              <p className="text-xs text-[var(--surface-light-muted)] max-w-xs mx-auto leading-relaxed">
+            <div className="py-8 text-center space-y-3 border-t border-[var(--border-subtle)]">
+              <p className="text-xs text-[var(--text-muted)] max-w-xs mx-auto leading-relaxed">
                 Log in or sign up free to save your Playground scripts and reopen them anytime.
               </p>
               <button
@@ -612,43 +653,43 @@ export function DashboardView({
                 onClick={() =>
                   openAuthModal('signup', 'Save unlimited Python snippets with a free account.')
                 }
-                className="cp-btn-dark px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap"
+                className="cp-btn-primary px-4 py-2 rounded-lg text-xs whitespace-nowrap"
               >
                 Unlock Snippet Saving
               </button>
             </div>
           ) : account!.snippets.length === 0 ? (
-            <div className="py-8 text-center space-y-3 border-t border-[var(--surface-light-border)]">
-              <p className="text-xs text-[var(--surface-light-muted)]">
+            <div className="py-8 text-center space-y-3 border-t border-[var(--border-subtle)]">
+              <p className="text-xs text-[var(--text-muted)]">
                 No saved snippets yet. Save a script in the Code Playground to see it here.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('playground')}
-                className="cp-btn-dark px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap"
+                className="cp-btn-primary px-4 py-2 rounded-lg text-xs whitespace-nowrap"
               >
                 Write First Snippet
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-[var(--surface-light-border)] border-t border-[var(--surface-light-border)]">
+            <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
               {account!.snippets.slice(0, 4).map((snip) => (
                 <div
                   key={snip.snippet_id}
                   className="py-3 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[var(--surface-light-ink)] truncate">
+                    <p className="text-sm font-medium text-[var(--text-primary)] truncate">
                       {snip.title}
                     </p>
-                    <p className="text-xs text-[var(--surface-light-muted)] font-mono truncate">
+                    <p className="text-xs text-[var(--text-dim)] font-mono truncate">
                       {snip.code.split('\n')[0]}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onOpenCodeInPlayground(snip.code, snip.title)}
-                    className="cp-btn-dark px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0"
+                    className="cp-btn-ghost px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0"
                   >
                     Open
                   </button>
@@ -750,64 +791,6 @@ export function DashboardView({
               ))}
             </div>
           )}
-        </div>
-      </section>
-
-      {/* 5. PROJECT TEAM, USN, GUIDE & INSTITUTION DETAILS */}
-      <section className="cp-card rounded-xl p-6 space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold uppercase tracking-[0.08em]">
-                <Users className="w-3.5 h-3.5" />
-                <span>{PROJECT_INFO.teamName}</span>
-              </span>
-              <span className="text-xs font-mono text-[var(--text-muted)]">
-                {PROJECT_INFO.projectType}
-              </span>
-            </div>
-            <h2 className="text-lg font-bold text-[var(--text-primary)] tracking-tight">
-              {PROJECT_INFO.departmentName}
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              {PROJECT_INFO.collegeName} ({PROJECT_INFO.university})
-            </p>
-          </div>
-
-          <div className="cp-card-light px-4 py-3 rounded-lg flex items-center gap-3 shrink-0">
-            <div className="w-8 h-8 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
-              <GraduationCap className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-[10px] font-mono font-bold uppercase tracking-[0.1em] text-[var(--surface-light-muted)]">
-                Project Guide
-              </p>
-              <p className="text-sm font-extrabold text-[var(--surface-light-ink)]">
-                {PROJECT_INFO.guideName}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {PROJECT_INFO.members.map((member, index) => (
-            <div
-              key={member.usn}
-              className="rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-4 py-3.5 flex items-center justify-between gap-3"
-            >
-              <div className="min-w-0">
-                <p className="text-[10px] font-mono uppercase tracking-[0.1em] text-[var(--text-dim)]">
-                  Member 0{index + 1}
-                </p>
-                <p className="text-sm font-bold text-[var(--text-primary)] truncate">
-                  {member.name}
-                </p>
-              </div>
-              <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-[var(--accent-ink)] font-mono text-xs font-bold tabular-nums shrink-0">
-                {member.usn}
-              </span>
-            </div>
-          ))}
         </div>
       </section>
     </div>

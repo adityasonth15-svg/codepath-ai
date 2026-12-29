@@ -738,7 +738,7 @@ function CodePathShell() {
                   {PROJECT_INFO.departmentName} — {PROJECT_INFO.collegeName} ({PROJECT_INFO.university})
                 </p>
                 <p className="text-[var(--accent)] font-semibold">
-                  {PROJECT_INFO.teamName} · Guide: {PROJECT_INFO.guideName}
+                  {PROJECT_INFO.groupNumber} · {PROJECT_INFO.teamName} · Guide: {PROJECT_INFO.guideName}
                 </p>
               </div>
               <p className="text-[var(--text-dim)] font-mono text-[11px]">
